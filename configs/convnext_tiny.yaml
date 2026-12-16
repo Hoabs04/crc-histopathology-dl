@@ -1,0 +1,26 @@
+# Cấu hình huấn luyện cho ConvNeXt-Tiny
+base_config: configs/base.yaml
+experiment_name: convnext_tiny
+
+model:
+  name: convnext_tiny
+  pretrained: true
+  num_classes: 9
+  drop_rate: 0.2
+  drop_path_rate: 0.1
+
+preprocessing:
+  use_macenko: false
+
+training:
+  batch_size: 64
+  optimizer: adamw
+  lr: 5.0e-5
+  weight_decay: 1.0e-2
+  scheduler: cosine
+  warmup_epochs: 2
+  min_lr: 1.0e-6
+  epochs: 25
+  patience: 5
+  loss: cross_entropy
+  max_grad_norm: 1.0

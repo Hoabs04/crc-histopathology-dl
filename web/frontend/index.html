@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phân Loại Mô Bệnh Học Đại Trực Tràng &amp; Giải Thích Grad-CAM</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="disclaimer-banner" role="alert">
+    <strong>Khuyến cáo y khoa:</strong>
+    <span id="disclaimer-text">Hệ thống chỉ phục vụ mục đích nghiên cứu, tham khảo, không thay thế kết luận chẩn đoán của bác sĩ.</span>
+  </div>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div>
+        <h1>Phân loại mô bệnh học đại trực tràng (9 lớp H&amp;E)</h1>
+        <p class="subtitle">Phân tích patch tiêu bản 224×224 kết hợp bản đồ nhiệt giải thích Grad-CAM</p>
+      </div>
+      <div class="model-status" id="model-status">Đang kiểm tra mô hình...</div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel upload-panel" aria-labelledby="upload-heading">
+      <div class="panel-header">
+        <h2 id="upload-heading">Tải ảnh tiêu bản mô H&amp;E</h2>
+        <span class="format-hint">Hỗ trợ .tif, .tiff, .png, .jpg, .jpeg</span>
+      </div>
+
+      <label class="dropzone" id="dropzone" for="image-input">
+        <input type="file" id="image-input" accept=".tif,.tiff,.png,.jpg,.jpeg" />
+        <span class="dropzone-title">Kéo thả ảnh patch vào đây hoặc bấm để chọn file</span>
+        <span class="dropzone-meta" id="selected-file-meta">Kích thước chuẩn: 224×224 px (RGB)</span>
+      </label>
+
+      <div class="controls-row">
+        <label class="toggle-control" for="macenko-toggle">
+          <input type="checkbox" id="macenko-toggle" />
+          <span>Chuẩn hóa màu nhuộm H&amp;E (Macenko)</span>
+        </label>
+
+        <button id="predict-btn" class="primary-btn" type="button" disabled>
+          Phân tích mẫu mô &amp; tạo Grad-CAM
+        </button>
+      </div>
+
+      <div id="error-box" class="alert-box error-box" role="alert" hidden></div>
+    </section>
+
+    <div class="results-layout">
+      <section class="panel viewer-panel" aria-labelledby="viewer-heading">
+        <div class="panel-header">
+          <h2 id="viewer-heading">Đối chiếu tiêu bản &amp; vùng chú ý Grad-CAM</h2>
+          <div class="view-mode" id="macenko-badge" hidden>Macenko: Đã áp dụng</div>
+        </div>
+
+        <div class="microscopy-pair">
+          <figure class="slide-frame">
+            <div class="slide-canvas">
+              <img id="orig-preview" alt="Ảnh tiêu bản mô H&amp;E gốc" hidden />
+              <div class="slide-placeholder" id="orig-placeholder">Chưa có ảnh tiêu bản</div>
+            </div>
+            <figcaption>
+              <span id="left-caption-title">Ảnh tiêu bản gốc (224×224)</span>
+              <button type="button" id="toggle-preprocessed-btn" class="link-btn" hidden>Xem ảnh Macenko</button>
+            </figcaption>
+          </figure>
+
+          <figure class="slide-frame">
+            <div class="slide-canvas">
+              <img id="gradcam-preview" alt="Bản đồ nhiệt giải thích Grad-CAM" hidden />
+              <div class="slide-placeholder" id="gradcam-placeholder">Bản đồ nhiệt xuất hiện sau khi phân tích</div>
+            </div>
+            <figcaption>
+              <span>Bản đồ nhiệt Grad-CAM (224×224)</span>
+              <span class="legend-hint">Đỏ/vàng: vùng mô trọng số cao</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="panel diagnosis-panel" aria-labelledby="diagnosis-heading">
+        <div class="panel-header">
+          <h2 id="diagnosis-heading">Kết quả dự đoán &amp; phân phối 9 lớp mô</h2>
+          <span class="latency-tag" id="latency-tag">-- ms</span>
+        </div>
+
+        <div id="low-confidence-box" class="alert-box low-conf-box" role="status" hidden>
+          <strong>Cảnh báo độ tin cậy thấp:</strong> Xác suất dự đoán cao nhất dưới 60%. Mẫu mô có thể nằm ở vùng ranh giới chuyển tiếp hoặc biến đổi màu nhuộm — cần đối chiếu trực tiếp trên tiêu bản toàn cảnh.
+        </div>
+
+        <div class="summary-box" id="prediction-summary">
+          <p class="empty-summary">Tải lên một ảnh patch mô H&amp;E để xem nhãn dự đoán và xác suất chi tiết 9 lớp.</p>
+        </div>
+
+        <div class="prob-list" id="probability-bars" aria-label="Biểu đồ thanh xác suất 9 lớp mô"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <p>Hệ thống chỉ phục vụ mục đích nghiên cứu, tham khảo, không thay thế kết luận chẩn đoán của bác sĩ.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

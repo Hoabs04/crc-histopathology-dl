@@ -1,0 +1,44 @@
+# Cấu hình dùng chung cho toàn dự án (base_config)
+project:
+  name: crc-histopathology-dl
+  seed: 42
+  num_classes: 9
+  class_names: [ADI, BACK, DEB, LYM, MUC, MUS, NORM, STR, TUM]
+
+data:
+  train_dir: data/NCT-CRC-HE-100K
+  test_dir: data/CRC-VAL-HE-7K
+  splits_dir: data/splits
+  train_csv: data/splits/train_split.csv
+  val_csv: data/splits/val_split.csv
+  val_ratio: 0.15
+  img_size: 224
+  num_workers: 4
+  pin_memory: true
+
+preprocessing:
+  use_macenko: false
+  imagenet_mean: [0.485, 0.456, 0.406]
+  imagenet_std: [0.229, 0.224, 0.225]
+
+training:
+  batch_size: 64
+  optimizer: adamw
+  lr: 1.0e-4
+  weight_decay: 1.0e-2
+  scheduler: cosine
+  warmup_epochs: 2
+  min_lr: 1.0e-6
+  epochs: 25
+  patience: 5
+  loss: cross_entropy
+  label_smoothing: 0.0
+  max_grad_norm: null
+  amp: true
+
+paths:
+  checkpoints_dir: checkpoints
+  results_dir: results
+  logs_dir: results/logs
+  metrics_dir: results/metrics
+  figures_dir: results/figures

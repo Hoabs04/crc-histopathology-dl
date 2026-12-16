@@ -1,0 +1,25 @@
+# Cấu hình huấn luyện cho ResNet-50 (Baseline CNN)
+base_config: configs/base.yaml
+experiment_name: resnet50_baseline
+
+model:
+  name: resnet50
+  pretrained: true
+  num_classes: 9
+  drop_rate: 0.2
+  drop_path_rate: 0.0
+
+preprocessing:
+  use_macenko: false
+
+training:
+  batch_size: 64
+  optimizer: adamw
+  lr: 1.0e-4
+  weight_decay: 1.0e-2
+  scheduler: cosine
+  warmup_epochs: 2
+  min_lr: 1.0e-6
+  epochs: 25
+  patience: 5
+  loss: cross_entropy

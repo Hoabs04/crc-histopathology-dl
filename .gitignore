@@ -1,0 +1,43 @@
+# Raw dataset (giữ lại README.md và thư mục splits/)
+data/*
+!data/README.md
+!data/splits/
+
+# Checkpoints & weights
+checkpoints/*.pth
+checkpoints/*.pt
+checkpoints/*.ckpt
+checkpoints/**/*.pth
+checkpoints/**/*.pt
+checkpoints/**/*.ckpt
+!checkpoints/.gitkeep
+
+# Results & logs (giữ lại cấu trúc thư mục)
+results/figures/*
+!results/figures/.gitkeep
+results/metrics/*
+!results/metrics/.gitkeep
+results/logs/*
+!results/logs/.gitkeep
+
+# Logs
+*.log
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Secrets & credentials
+.env
+kaggle.json
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
