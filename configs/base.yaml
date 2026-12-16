@@ -30,7 +30,7 @@ training:
   warmup_epochs: 2
   min_lr: 1.0e-6
   epochs: 25
-  patience: 5
+  patience: 15
   loss: cross_entropy
   label_smoothing: 0.0
   max_grad_norm: null

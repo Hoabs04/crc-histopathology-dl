@@ -91,7 +91,7 @@ def test_config_load_merge_and_snapshot(tmp_path: Path) -> None:
     assert isinstance(cfg["training"]["weight_decay"], float) and cfg["training"]["weight_decay"] == pytest.approx(1e-2)
     assert cfg["training"]["scheduler"] == "cosine"
     assert cfg["training"]["epochs"] == 25
-    assert cfg["training"]["patience"] == 5
+    assert cfg["training"]["patience"] == 15
 
     snap_path = save_run_metadata(cfg, tmp_path)
     assert snap_path.is_file()

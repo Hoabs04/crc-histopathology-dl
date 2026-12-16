@@ -21,6 +21,6 @@ training:
   warmup_epochs: 2
   min_lr: 1.0e-6
   epochs: 25
-  patience: 5
+  patience: 15
   loss: cross_entropy
   max_grad_norm: 1.0

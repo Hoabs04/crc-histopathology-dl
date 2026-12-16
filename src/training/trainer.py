@@ -95,7 +95,7 @@ class Trainer:
         model_cfg = config.get("model", {})
 
         self.epochs: int = int(train_cfg.get("epochs", 25))
-        self.patience: int = int(train_cfg.get("patience", train_cfg.get("early_stopping_patience", 5)))
+        self.patience: int = int(train_cfg.get("patience", train_cfg.get("early_stopping_patience", 15)))
         self.max_grad_norm: Optional[float] = (
             float(train_cfg["max_grad_norm"]) if train_cfg.get("max_grad_norm") is not None else None
         )
