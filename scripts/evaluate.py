@@ -38,6 +38,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Đánh giá mô hình trên tập độc lập CRC-VAL-HE-7K.")
     parser.add_argument("--config", type=str, required=True, help="Đường dẫn YAML config của mô hình.")
     parser.add_argument("--checkpoint", type=str, required=True, help="Đường dẫn file trọng số .pth.")
+    parser.add_argument("--exp-name", type=str, default=None, help="Tên riêng của lần thử nghiệm để lưu kết quả đánh giá.")
     parser.add_argument("--test-dir", type=str, default=None, help="Ghi đè đường dẫn CRC-VAL-HE-7K.")
     parser.add_argument("--batch-size", type=int, default=None, help="Batch size khi đánh giá.")
     parser.add_argument("--num-workers", type=int, default=0, help="Số worker cho DataLoader.")
@@ -137,7 +138,12 @@ def evaluate_external_test(args: argparse.Namespace) -> Dict[str, Any]:
     metrics = compute_classification_metrics(y_true, y_pred, y_prob=y_prob, class_names=CLASS_NAMES)
     pair_analysis = analyze_confusable_pairs(y_true, y_pred, filepaths=filepaths, y_prob=y_prob)
 
-    exp_name = str(cfg.get("experiment_name") or ckpt_meta.get("experiment_name") or model_name)
+    exp_name = str(
+        getattr(args, "exp_name", None)
+        or ckpt_meta.get("experiment_name")
+        or cfg.get("experiment_name")
+        or model_name
+    )
     if args.output_dir:
         out_root = Path(args.output_dir)
         metrics_dir = out_root / "metrics"
@@ -158,6 +164,22 @@ def evaluate_external_test(args: argparse.Namespace) -> Dict[str, Any]:
     if args.with_benchmark:
         bench_stats = benchmark_model(model, device=device, img_size=img_size, warmup_runs=3, timed_runs=10)
 
+    effective_cfg = ckpt_meta.get("config") or cfg
+    eff_train = effective_cfg.get("training", {})
+    eff_model = effective_cfg.get("model", {})
+    hyperparameters = {
+        "lr": eff_train.get("lr"),
+        "batch_size": eff_train.get("batch_size"),
+        "epochs": eff_train.get("epochs"),
+        "optimizer": eff_train.get("optimizer"),
+        "weight_decay": eff_train.get("weight_decay"),
+        "drop_rate": eff_model.get("drop_rate"),
+        "drop_path_rate": eff_model.get("drop_path_rate"),
+        "label_smoothing": eff_train.get("label_smoothing"),
+        "loss": eff_train.get("loss"),
+        "use_macenko": use_macenko,
+    }
+
     report_payload: Dict[str, Any] = {
         "experiment_name": exp_name,
         "model_name": model_name,
@@ -165,6 +187,7 @@ def evaluate_external_test(args: argparse.Namespace) -> Dict[str, Any]:
         "external_test_dir": str(test_dir),
         "num_test_samples": len(test_ds),
         "use_macenko": use_macenko,
+        "hyperparameters": hyperparameters,
         "metrics": metrics,
         "error_analysis": pair_analysis,
         "benchmark": bench_stats,

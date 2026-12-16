@@ -43,11 +43,20 @@ def parse_args() -> argparse.Namespace:
     macenko_group.add_argument("--use-macenko", action="store_true", help="Bật chuẩn hóa Macenko.")
     macenko_group.add_argument("--no-macenko", action="store_true", help="Tắt chuẩn hóa Macenko.")
 
+    parser.add_argument("--exp-name", type=str, default=None, help="Tên riêng cho lần thử nghiệm (tránh ghi đè checkpoint/log cũ).")
     parser.add_argument("--weighted-ce", action="store_true", help="Bật Weighted CrossEntropyLoss theo tần suất lớp.")
     parser.add_argument("--no-pretrained", action="store_true", help="Không tải trọng số ImageNet pretrained.")
     parser.add_argument("--epochs", type=int, default=None, help="Ghi đè số epoch.")
     parser.add_argument("--batch-size", type=int, default=None, help="Ghi đè batch_size.")
     parser.add_argument("--lr", type=float, default=None, help="Ghi đè learning rate.")
+    parser.add_argument("--weight-decay", type=float, default=None, help="Ghi đè weight_decay.")
+    parser.add_argument("--drop-rate", type=float, default=None, help="Ghi đè dropout rate của classifier head.")
+    parser.add_argument("--drop-path-rate", type=float, default=None, help="Ghi đè drop_path_rate (stochastic depth).")
+    parser.add_argument("--label-smoothing", type=float, default=None, help="Ghi đè label_smoothing cho CrossEntropyLoss.")
+    parser.add_argument("--patience", type=int, default=None, help="Ghi đè số epoch early stopping patience.")
+    parser.add_argument("--optimizer", type=str, default=None, help="Ghi đè optimizer (ví dụ: adamw, sgd).")
+    parser.add_argument("--warmup-epochs", type=int, default=None, help="Ghi đè số warmup epochs.")
+    parser.add_argument("--seed", type=int, default=None, help="Ghi đè random seed.")
     parser.add_argument("--device", type=str, default=None, help="Thiết bị chạy ('cuda' hoặc 'cpu').")
     parser.add_argument("--output-dir", type=str, default=None, help="Thư mục gốc lưu checkpoint/logs/metrics.")
     return parser.parse_args()
@@ -119,6 +128,8 @@ def run_training(args: argparse.Namespace) -> Dict[str, Any]:
     elif args.no_macenko:
         prep_cfg["use_macenko"] = False
 
+    if getattr(args, "exp_name", None):
+        cfg["experiment_name"] = str(args.exp_name).strip()
     if args.weighted_ce:
         train_cfg["loss"] = "weighted_ce"
     if args.no_pretrained:
@@ -129,6 +140,22 @@ def run_training(args: argparse.Namespace) -> Dict[str, Any]:
         train_cfg["batch_size"] = int(args.batch_size)
     if args.lr is not None:
         train_cfg["lr"] = float(args.lr)
+    if getattr(args, "weight_decay", None) is not None:
+        train_cfg["weight_decay"] = float(args.weight_decay)
+    if getattr(args, "drop_rate", None) is not None:
+        model_cfg["drop_rate"] = float(args.drop_rate)
+    if getattr(args, "drop_path_rate", None) is not None:
+        model_cfg["drop_path_rate"] = float(args.drop_path_rate)
+    if getattr(args, "label_smoothing", None) is not None:
+        train_cfg["label_smoothing"] = float(args.label_smoothing)
+    if getattr(args, "patience", None) is not None:
+        train_cfg["patience"] = int(args.patience)
+    if getattr(args, "optimizer", None):
+        train_cfg["optimizer"] = str(args.optimizer).strip().lower()
+    if getattr(args, "warmup_epochs", None) is not None:
+        train_cfg["warmup_epochs"] = int(args.warmup_epochs)
+    if getattr(args, "seed", None) is not None:
+        proj_cfg["seed"] = int(args.seed)
 
     seed = int(proj_cfg.get("seed", 42))
     seed_everything(seed)
