@@ -54,7 +54,7 @@ def get_target_layer(model: nn.Module, model_name: str) -> nn.Module:
     if name == "convnext_tiny":
         return model.stages[-1].blocks[-1]  # type: ignore[index]
     if name == "swin_tiny_patch4_window7_224":
-        return model.norm  # type: ignore[attr-defined]
+        return model.layers[-1].blocks[-1].norm1  # type: ignore[attr-defined,index]
     raise ValueError(f"Kiến trúc '{model_name}' chưa được định nghĩa target_layer cho Grad-CAM.")
 
 
